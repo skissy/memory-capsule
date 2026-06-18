@@ -1,39 +1,78 @@
-# memory-capsule
+# 记忆胶囊 Memory Capsule
 
-#### 介绍
-{**以下是 Gitee 平台说明，您可以替换此简介**
-Gitee 是 OSCHINA 推出的基于 Git 的代码托管平台（同时支持 SVN）。专为开发者提供稳定、高效、安全的云端软件开发协作平台
-无论是个人、团队、或是企业，都能够用 Gitee 实现代码托管、项目管理、协作开发。企业项目请看 [https://gitee.com/enterprises](https://gitee.com/enterprises)}
+封存此刻的感动，交给未来的自己。让AI为你的回忆赋予永恒的仪式感。
 
-#### 软件架构
-软件架构说明
+## ✨ 项目简介
 
+记忆胶囊是一个基于 AI 的回忆封存与展示平台，让用户能够将珍贵的记忆以数字化的方式保存，设定未来的开启日期，在特定时刻重温过去的感动。
 
-#### 安装教程
+**TRAE AI 创造力大赛参赛作品**
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## 🎨 核心功能
 
-#### 使用说明
+- **多模态记录**：支持文字、语音、照片、视频等多种形式的记忆封存
+- **AI 视觉化**：根据记忆内容自动生成独特的胶囊外观，每个胶囊都是独一无二的艺术品
+- **定时开启**：设定未来的开启日期，到期自动提醒
+- **情感重温**：配合专属动画、背景音乐和情感分析，让回忆以最温暖的方式重现
+- **隐私安全**：端到端加密存储，本地保存或安全云备份
+- **共享记忆**：创建共享胶囊，和爱人、家人、朋友一起封存回忆
 
-1.  xxxx
-2.  xxxx
-3.  xxxx
+## 🚀 快速开始
 
-#### 参与贡献
+### 环境要求
 
-1.  Fork 本仓库
-2.  新建 Feat_xxx 分支
-3.  提交代码
-4.  新建 Pull Request
+无需任何依赖，纯静态 HTML 页面，支持现代浏览器。
 
+### 运行方式
 
-#### 特技
+直接在浏览器中打开 `memory-capsule.html` 即可使用：
 
-1.  使用 Readme\_XXX.md 来支持不同的语言，例如 Readme\_en.md, Readme\_zh.md
-2.  Gitee 官方博客 [blog.gitee.com](https://blog.gitee.com)
-3.  你可以 [https://gitee.com/explore](https://gitee.com/explore) 这个地址来了解 Gitee 上的优秀开源项目
-4.  [GVP](https://gitee.com/gvp) 全称是 Gitee 最有价值开源项目，是综合评定出的优秀开源项目
-5.  Gitee 官方提供的使用手册 [https://gitee.com/help](https://gitee.com/help)
-6.  Gitee 封面人物是一档用来展示 Gitee 会员风采的栏目 [https://gitee.com/gitee-stars/](https://gitee.com/gitee-stars/)
+```bash
+# 方式一：使用浏览器直接打开
+start memory-capsule.html
+
+# 方式二：使用本地服务器（推荐）
+python -m http.server 8000
+# 然后访问 http://localhost:8000/memory-capsule.html
+```
+
+## 📁 项目结构
+
+```
+memory-capsule/
+├── assets/                    # 静态资源
+│   ├── hero_1280x720.jpg      # 首页背景图
+│   ├── capsule_feature_1024x1024.jpg  # 功能展示图
+│   └── time_memory_512x512.jpg        # 时间记忆图
+├── memory-capsule.html        # 主页面（包含 HTML、CSS、JS）
+├── README.md                  # 项目说明（中文）
+└── README.en.md               # 项目说明（英文）
+```
+
+## 🎯 使用流程
+
+1. **记录记忆**：写下你想封存的话，上传照片或录制语音。AI 会自动分析内容的情感色彩，推荐最适合的胶囊风格。
+
+2. **设定时光**：选择胶囊的开启日期——生日、纪念日、或是随便一个未来的日子。
+
+3. **等待惊喜**：胶囊会被安全封存。当日期到来，回忆将以最美的方式重现。
+
+## 🛠️ 技术栈
+
+- **HTML5** - 页面结构
+- **CSS3** - 样式设计，包含动画效果
+- **JavaScript (ES6+)** - 交互逻辑
+- **Google Fonts** - 字体
+- **原生 API** - 无需第三方框架
+
+## 📱 响应式设计
+
+支持桌面端和移动端，自适应不同屏幕尺寸。
+
+## 📄 许可证
+
+MIT License
+
+---
+
+用 ❤️ 和 AI 打造 · 世界很大，放手去造
