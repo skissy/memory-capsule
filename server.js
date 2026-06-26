@@ -9,6 +9,7 @@ const capsuleRoutes = require('./server/routes/capsules');
 const uploadRoutes = require('./server/routes/upload');
 const galleryRoutes = require('./server/routes/gallery');
 const statsRoutes = require('./server/routes/stats');
+const sharedRoutes = require('./server/routes/shared');
 
 const app = express();
 
@@ -25,6 +26,7 @@ app.use('/api/capsules', capsuleRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/gallery', galleryRoutes);
 app.use('/api/stats', statsRoutes);
+app.use('/api/shared', sharedRoutes);
 
 // SPA fallback
 app.get('*', (req, res) => {
