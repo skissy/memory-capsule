@@ -39,7 +39,9 @@
         headers: { 'Authorization': `Bearer ${token}` },
         body: formData
       });
-      return res.json();
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '上传失败');
+      return data;
     }
   };
 

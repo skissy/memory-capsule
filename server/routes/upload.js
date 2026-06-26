@@ -20,9 +20,11 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowed = /jpeg|jpg|png|gif|webp|mp3|wav|mp4|mov/;
-    const extOk = allowed.test(path.extname(file.originalname).toLowerCase());
-    const mimeOk = allowed.test(file.mimetype.split('/')[1]);
-    cb(null, extOk || mimeOk);
+    const ext = path.extname(file.originalname).toLowerCase().slice(1);
+    const mimePart = file.mimetype.split('/')[1] || '';
+    const extOk = allowed.test(ext);
+    const mimeOk = allowed.test(mimePart);
+    cb(null, extOk && mimeOk);
   }
 });
 

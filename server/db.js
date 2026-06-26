@@ -140,6 +140,14 @@ function saveDB() {
   const data = db.export();
   const buffer = Buffer.from(data);
   fs.writeFileSync(config.DB_PATH, buffer);
+
+  // Create backup
+  try {
+    const backupPath = config.DB_PATH + '.backup';
+    fs.copyFileSync(config.DB_PATH, backupPath);
+  } catch (err) {
+    console.error('数据库备份失败:', err.message);
+  }
 }
 
 function getDB() {
@@ -162,10 +170,23 @@ function queryOne(sql, params = []) {
   return results[0] || null;
 }
 
+// Transaction helper
+function runTransaction(fn) {
+  db.run('BEGIN TRANSACTION');
+  try {
+    fn();
+    db.run('COMMIT');
+  } catch (err) {
+    db.run('ROLLBACK');
+    throw err;
+  }
+}
+
 module.exports = {
   initDB,
   saveDB,
   getDB,
   queryAll,
-  queryOne
+  queryOne,
+  runTransaction
 };

@@ -149,6 +149,11 @@
   function switchAuthTab(tab) {
     document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
     document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+    // Clear error messages when switching tabs
+    const loginErr = document.getElementById('loginError');
+    const regErr = document.getElementById('registerError');
+    if (loginErr) { loginErr.textContent = ''; loginErr.classList.remove('show'); }
+    if (regErr) { regErr.textContent = ''; regErr.classList.remove('show'); }
     if (tab === 'login') {
       document.querySelectorAll('.auth-tab')[0].classList.add('active');
       document.getElementById('loginForm').classList.add('active');
@@ -159,19 +164,31 @@
   }
   window.switchAuthTab = switchAuthTab;
 
+  // Simple email format check
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
   async function login() {
-    const email = document.getElementById('loginEmail').value;
+    const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
     const errEl = document.getElementById('loginError');
+    const btn = document.querySelector('#loginForm .btn-primary');
 
     if (!email || !password) {
       errEl.textContent = '请填写邮箱和密码';
       errEl.classList.add('show');
       return;
     }
+    if (!isValidEmail(email)) {
+      errEl.textContent = '邮箱格式不正确';
+      errEl.classList.add('show');
+      return;
+    }
 
     try {
       errEl.classList.remove('show');
+      if (btn) btn.disabled = true;
       const data = await API.post('/api/auth/login', { email, password });
       token = data.token;
       currentUser = data.user;
@@ -183,24 +200,38 @@
     } catch (err) {
       errEl.textContent = err.message;
       errEl.classList.add('show');
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
   window.login = login;
 
   async function register() {
-    const username = document.getElementById('regUsername').value;
-    const email = document.getElementById('regEmail').value;
+    const username = document.getElementById('regUsername').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
     const password = document.getElementById('regPassword').value;
     const errEl = document.getElementById('registerError');
+    const btn = document.querySelector('#registerForm .btn-primary');
 
     if (!username || !email || !password) {
       errEl.textContent = '请填写所有字段';
       errEl.classList.add('show');
       return;
     }
+    if (!isValidEmail(email)) {
+      errEl.textContent = '邮箱格式不正确';
+      errEl.classList.add('show');
+      return;
+    }
+    if (password.length < 6) {
+      errEl.textContent = '密码至少6位';
+      errEl.classList.add('show');
+      return;
+    }
 
     try {
       errEl.classList.remove('show');
+      if (btn) btn.disabled = true;
       const data = await API.post('/api/auth/register', { username, email, password });
       token = data.token;
       currentUser = data.user;
@@ -212,6 +243,8 @@
     } catch (err) {
       errEl.textContent = err.message;
       errEl.classList.add('show');
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
   window.register = register;
@@ -237,34 +270,29 @@
     if (searchFilterBar) searchFilterBar.innerHTML = renderSearchFilterBar();
 
     try {
-      let url = `/api/capsules?page=${currentPage}&limit=${PAGE_SIZE}`;
-      if (searchQuery) url += `&q=${encodeURIComponent(searchQuery)}`;
-      if (filterEmotion) url += `&emotion=${encodeURIComponent(filterEmotion)}`;
-      if (filterStatus) url += `&status=${filterStatus}`;
-
-      const data = await API.get(url);
+      // Fetch stats and capsules in parallel
+      const [statsData, data] = await Promise.all([
+        API.get('/api/capsules/stats'),
+        API.get(`/api/capsules?page=${currentPage}&limit=${PAGE_SIZE}${searchQuery ? '&q=' + encodeURIComponent(searchQuery) : ''}${filterEmotion ? '&emotion=' + encodeURIComponent(filterEmotion) : ''}${filterStatus ? '&status=' + filterStatus : ''}`)
+      ]);
       const { capsules, total, totalPages } = data;
 
-      // Stats
-      const sealed = capsules.filter(c => c.status === 'sealed').length;
-      const ready = capsules.filter(c => c.status === 'ready').length;
-      const opened = capsules.filter(c => c.status === 'opened').length;
-
+      // Stats from server (accurate global counts)
       stats.innerHTML = `
         <div class="stat-card">
-          <div class="stat-number">${total}</div>
+          <div class="stat-number">${statsData.total}</div>
           <div class="stat-label">全部胶囊</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number">${sealed}</div>
+          <div class="stat-number">${statsData.sealed}</div>
           <div class="stat-label">封存中</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number">${ready}</div>
+          <div class="stat-number">${statsData.ready}</div>
           <div class="stat-label">可开启</div>
         </div>
         <div class="stat-card">
-          <div class="stat-number">${opened}</div>
+          <div class="stat-number">${statsData.opened}</div>
           <div class="stat-label">已开启</div>
         </div>
       `;
@@ -549,11 +577,11 @@
       recordedVoiceUrl = capsule.voice_url || '';
       renderVoiceRecordArea();
 
-      // Unlock
+      // Unlock (server returns masked values, clear them for editing)
       unlockType = capsule.unlock_type || 'date';
-      unlockPassword = capsule.unlock_password || '';
+      unlockPassword = (capsule.unlock_password && capsule.unlock_password !== '••••••') ? capsule.unlock_password : '';
       unlockQuestion = capsule.unlock_question || '';
-      unlockAnswer = capsule.unlock_answer || '';
+      unlockAnswer = (capsule.unlock_answer && capsule.unlock_answer !== '••••••') ? capsule.unlock_answer : '';
       renderUnlockOptions();
 
       // Change submit button to update mode
