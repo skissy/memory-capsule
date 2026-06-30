@@ -12,7 +12,7 @@ const router = express.Router();
 // Create capsule
 router.post('/', authMiddleware, async (req, res) => {
   try {
-    const { title, content, emotion, open_date, images, tags, voice_url, unlock_type, unlock_password, unlock_question, unlock_answer } = req.body;
+    const { title, content, emotion, open_date, images, tags, voice_url, unlock_type, unlock_password, unlock_question, unlock_answer, ai_visual } = req.body;
 
     if (!title || !content || !open_date) {
       return res.status(400).json({ error: '请填写标题、内容和开启日期' });
@@ -30,12 +30,13 @@ router.post('/', authMiddleware, async (req, res) => {
 
     const imagesJson = JSON.stringify(images || []);
     const tagsJson = JSON.stringify(tags || []);
+    const aiVisualJson = ai_visual || '';
     const db = getDB();
 
     db.run(
-      `INSERT INTO capsules (user_id, title, content, emotion, open_date, images, tags, voice_url, unlock_type, unlock_password, unlock_question, unlock_answer)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [req.user.id, title, content, emotion || '✨', open_date, imagesJson, tagsJson, voice_url || '', unlock_type || 'date', hashedPassword, unlock_question || '', hashedAnswer]
+      `INSERT INTO capsules (user_id, title, content, emotion, open_date, images, tags, voice_url, unlock_type, unlock_password, unlock_question, unlock_answer, ai_visual)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [req.user.id, title, content, emotion || '✨', open_date, imagesJson, tagsJson, voice_url || '', unlock_type || 'date', hashedPassword, unlock_question || '', hashedAnswer, aiVisualJson]
     );
     saveDB();
 
@@ -163,7 +164,7 @@ router.put('/:id', authMiddleware, async (req, res) => {
       return res.status(403).json({ error: '已到开启日期或已开启的胶囊不能编辑' });
     }
 
-    const { title, content, emotion, open_date, images, tags, voice_url, unlock_type, unlock_password, unlock_question, unlock_answer } = req.body;
+    const { title, content, emotion, open_date, images, tags, voice_url, unlock_type, unlock_password, unlock_question, unlock_answer, ai_visual } = req.body;
 
     if (!title || !content || !open_date) {
       return res.status(400).json({ error: '请填写标题、内容和开启日期' });
@@ -187,8 +188,8 @@ router.put('/:id', authMiddleware, async (req, res) => {
 
     const db = getDB();
     db.run(
-      `UPDATE capsules SET title = ?, content = ?, emotion = ?, open_date = ?, images = ?, tags = ?, voice_url = ?, unlock_type = ?, unlock_password = ?, unlock_question = ?, unlock_answer = ? WHERE id = ?`,
-      [title, content, emotion || '✨', open_date, JSON.stringify(images || []), JSON.stringify(tags || []), voice_url || '', unlock_type || 'date', hashedPassword, unlock_question || '', hashedAnswer, capsule.id]
+      `UPDATE capsules SET title = ?, content = ?, emotion = ?, open_date = ?, images = ?, tags = ?, voice_url = ?, unlock_type = ?, unlock_password = ?, unlock_question = ?, unlock_answer = ?, ai_visual = ? WHERE id = ?`,
+      [title, content, emotion || '✨', open_date, JSON.stringify(images || []), JSON.stringify(tags || []), voice_url || '', unlock_type || 'date', hashedPassword, unlock_question || '', hashedAnswer, ai_visual || '', capsule.id]
     );
     saveDB();
 

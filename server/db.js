@@ -83,6 +83,7 @@ function createFullSchema() {
       unlock_password TEXT DEFAULT '',
       unlock_question TEXT DEFAULT '',
       unlock_answer TEXT DEFAULT '',
+      ai_visual TEXT DEFAULT '',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (user_id) REFERENCES users(id)
     )

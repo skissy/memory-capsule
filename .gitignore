@@ -2,3 +2,8 @@ node_modules/
 data/
 *.sqlite
 .codegraph/
+
+# 环境变量（含密钥，切勿提交）
+.env
+.env.local
+.env.*.local

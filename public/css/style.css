@@ -1270,3 +1270,85 @@ footer .heart { color: var(--accent2); }
     .search-filter-bar { flex-direction: column; }
     .search-input-wrap { min-width: 100%; }
 }
+
+/* ===== AI VISUAL ===== */
+.field-hint {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: -0.25rem 0 0.75rem;
+}
+
+/* In-form preview of the generated gradient + theme word */
+.aivisual-preview {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.aivisual-swatch {
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.aivisual-theme {
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    padding: 0 4px;
+}
+
+.aivisual-hint {
+    font-size: 0.85rem;
+    color: var(--accent);
+}
+
+/* Gradient banner on the dashboard capsule card */
+.capsule-card.has-aivisual {
+    overflow: hidden;
+}
+
+.capsule-aivisual {
+    height: 44px;
+    margin: -1.25rem -1.25rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.capsule-aivisual-theme {
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Gradient banner on the capsule detail page */
+.detail-aivisual {
+    height: 90px;
+    margin: 0 auto 1.5rem;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.detail-aivisual-theme {
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+

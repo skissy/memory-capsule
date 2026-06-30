@@ -35,6 +35,9 @@
   let unlockQuestion = '';
   let unlockAnswer = '';
 
+  // AI-generated visual (gradient colors + theme word)
+  let aiVisual = null;
+
   const router = new Router();
 
   // ===== INIT =====
@@ -342,8 +345,17 @@
     const statusText = c.status === 'sealed' ? '封存中' : c.status === 'ready' ? '可开启' : '已开启';
     const voiceIcon = c.voice_url ? ' &#127908;' : '';
 
+    // AI-generated visual: inject a gradient banner + theme badge when present
+    const visual = parseAiVisual(c.ai_visual);
+    const visualBanner = visual
+      ? `<div class="capsule-aivisual" style="${buildAiVisualStyle(visual)}">
+           <span class="capsule-aivisual-theme">${escapeHtml(visual.theme || '专属记忆')}</span>
+         </div>`
+      : '';
+
     return `
-      <div class="capsule-card" onclick="router.navigate('#/capsule/${c.id}')">
+      <div class="capsule-card ${visual ? 'has-aivisual' : ''}" onclick="router.navigate('#/capsule/${c.id}')">
+        ${visualBanner}
         <div class="capsule-emoji">${c.emotion}${voiceIcon}</div>
         <h3>${escapeHtml(c.title)}</h3>
         <div class="capsule-date">开启日期：${c.open_date}</div>
@@ -450,6 +462,7 @@
     unlockPassword = '';
     unlockQuestion = '';
     unlockAnswer = '';
+    aiVisual = null;
 
     // Reset page title and button
     const pageTitle = document.getElementById('createPageTitle');
@@ -474,6 +487,7 @@
     document.querySelectorAll('.emotion-tag').forEach(t => t.classList.remove('active'));
     const preview = document.getElementById('uploadPreview');
     if (preview) preview.innerHTML = '';
+    renderAiVisualPreview();
   }
 
   function selectEmotion(el) {
@@ -482,6 +496,74 @@
     selectedEmotion = el.dataset.emotion;
   }
   window.selectEmotion = selectEmotion;
+
+  // ===== AI VISUAL (gradient + theme word) =====
+  function parseAiVisual(raw) {
+    if (!raw) return null;
+    if (typeof raw === 'object') return raw;
+    try { return JSON.parse(raw); } catch (_) { return null; }
+  }
+
+  // Build inline styles for a capsule visual; returns '' when none.
+  function buildAiVisualStyle(visual) {
+    if (!visual || !visual.color1 || !visual.color2) return '';
+    return `background: linear-gradient(135deg, ${visual.color1} 0%, ${visual.color2} 100%);`;
+  }
+
+  // Render the in-form preview of a generated visual.
+  function renderAiVisualPreview() {
+    const preview = document.getElementById('aiVisualPreview');
+    if (!preview) return;
+
+    if (!aiVisual) {
+      preview.style.display = 'none';
+      preview.innerHTML = '';
+      return;
+    }
+
+    preview.style.display = 'block';
+    const grad = buildAiVisualStyle(aiVisual);
+    preview.innerHTML = `
+      <div class="aivisual-swatch" style="${grad}">
+        <span class="aivisual-theme">${escapeHtml(aiVisual.theme || '专属记忆')}</span>
+      </div>
+      <span class="aivisual-hint">已生成专属外观</span>
+      <button type="button" class="btn btn-sm btn-secondary" onclick="generateAIVisual()">重新生成</button>
+    `;
+  }
+
+  async function generateAIVisual() {
+    const title = document.getElementById('newTitle')?.value || '';
+    const content = document.getElementById('newContent')?.value || '';
+    const emotion = selectedEmotion || '';
+
+    if (!title && !content) {
+      toast('请先填写标题或内容，AI 才能读懂你的记忆', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('generateAiVisualBtn');
+    if (btn) {
+      btn.disabled = true;
+      btn.dataset.originalText = btn.innerHTML;
+      btn.innerHTML = '<span>AI 创作中...</span>';
+    }
+
+    try {
+      const { visual } = await API.post('/api/ai/visual', { title, content, emotion });
+      aiVisual = visual;
+      renderAiVisualPreview();
+      toast('专属外观已生成', 'success');
+    } catch (err) {
+      toast(err.message || 'AI 生成失败，可重试', 'error');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = btn.dataset.originalText || '<span>&#10024;</span> AI 生成专属外观';
+      }
+    }
+  }
+  window.generateAIVisual = generateAIVisual;
 
   async function handleFileUpload(event) {
     const files = event.target.files;
@@ -524,7 +606,8 @@
         unlock_type: unlockType,
         unlock_password: unlockPassword,
         unlock_question: unlockQuestion,
-        unlock_answer: unlockAnswer
+        unlock_answer: unlockAnswer,
+        ai_visual: aiVisual ? JSON.stringify(aiVisual) : ''
       });
       toast('记忆胶囊创建成功！', 'success');
       router.navigate('#/dashboard');
@@ -584,6 +667,10 @@
       unlockAnswer = (capsule.unlock_answer && capsule.unlock_answer !== '••••••') ? capsule.unlock_answer : '';
       renderUnlockOptions();
 
+      // AI visual
+      aiVisual = parseAiVisual(capsule.ai_visual);
+      renderAiVisualPreview();
+
       // Change submit button to update mode
       const submitBtn = document.getElementById('submitCapsuleBtn');
       submitBtn.innerHTML = '<span>&#9998;</span> 保存修改';
@@ -620,7 +707,8 @@
         unlock_type: unlockType,
         unlock_password: unlockPassword,
         unlock_question: unlockQuestion,
-        unlock_answer: unlockAnswer
+        unlock_answer: unlockAnswer,
+        ai_visual: aiVisual ? JSON.stringify(aiVisual) : ''
       });
       toast('胶囊已更新！', 'success');
       router.navigate(`#/capsule/${editingCapsuleId}`);
@@ -992,9 +1080,17 @@
 
     const isOwner = capsule.user_id === (currentUser ? currentUser.id : -1);
 
+    const detailVisual = parseAiVisual(capsule.ai_visual);
+    const detailVisualHtml = detailVisual
+      ? `<div class="detail-aivisual" style="${buildAiVisualStyle(detailVisual)}">
+           <span class="detail-aivisual-theme">${escapeHtml(detailVisual.theme || '专属记忆')}</span>
+         </div>`
+      : '';
+
     detail.innerHTML = `
       <button class="btn btn-secondary" style="margin-bottom: 2rem;" onclick="router.navigate('#/dashboard')">&#8592; 返回</button>
       <div class="capsule-detail">
+        ${detailVisualHtml}
         <div class="detail-emoji">${capsule.emotion}</div>
         <h2>${escapeHtml(capsule.title)}</h2>
         <div class="detail-date">开启日期：${capsule.open_date}</div>

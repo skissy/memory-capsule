@@ -45,6 +45,11 @@ const migrations = [
       "ALTER TABLE users ADD COLUMN reset_token TEXT DEFAULT ''",
       "ALTER TABLE users ADD COLUMN reset_expires DATETIME DEFAULT NULL"
     ]
+  },
+  {
+    version: 7,
+    description: 'Add ai_visual column to capsules (AI-generated gradient + theme word)',
+    sql: "ALTER TABLE capsules ADD COLUMN ai_visual TEXT DEFAULT ''"
   }
 ];
 
