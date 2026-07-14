@@ -37,9 +37,8 @@
             <div class="hero-bg"></div>
             <div class="hero-overlay"></div>
             <div class="hero-content">
-                <div class="hero-badge">TRAE AI 创造力大赛参赛作品</div>
                 <h1>记忆胶囊</h1>
-                <p class="hero-subtitle">封存此刻的感动，交给未来的自己<br>让AI为你的回忆赋予永恒的仪式感</p>
+            <p class="hero-subtitle">封存此刻的感动，交给未来的自己</p>
                 <div class="hero-cta">
                     <button class="btn btn-primary" onclick="handleCreateCapsule()">
                         <span>&#10024;</span> 创建我的胶囊
@@ -145,7 +144,7 @@
 
         <!-- FOOTER -->
         <footer>
-            <p>用 <span class="heart">&#10084;</span> 和 AI 打造 · 记忆胶囊 · TRAE AI 创造力大赛参赛作品</p>
+            <p>用 <span class="heart">&#10084;</span> 打造 · 记忆胶囊</p>
             <p style="margin-top: 0.5rem; font-size: 0.8rem;">世界很大，放手去造</p>
         </footer>
     </div>
@@ -193,14 +192,7 @@
                         <span class="emotion-tag" onclick="selectEmotion(this)" data-emotion="&#127752;">&#127752; 感恩</span>
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>AI 专属外观</label>
-                    <p class="field-hint">让 AI 读懂你的记忆，生成独一无二的胶囊色彩与主题词</p>
-                    <button type="button" class="btn btn-secondary" id="generateAiVisualBtn" onclick="generateAIVisual()">
-                        <span>&#10024;</span> AI 生成专属外观
-                    </button>
-                    <div class="aivisual-preview" id="aiVisualPreview" style="display:none;"></div>
-                </div>
+                
                 <div class="form-group">
                     <label>分类标签</label>
                     <div class="tag-input-wrap" id="tagInputContainer" style="position: relative;">

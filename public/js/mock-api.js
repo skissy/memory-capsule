@@ -35,28 +35,7 @@
     return now >= openDate ? 'ready' : 'sealed';
   }
 
-  // AI visual: pick gradient colors based on emotion/content keywords
-  const VISUAL_THEMES = [
-    { theme: '温暖时光', color1: '#ff9a56', color2: '#ff6a88' },
-    { theme: '星辰大海', color1: '#667eea', color2: '#764ba2' },
-    { theme: '春日花开', color1: '#f093fb', color2: '#f5576c' },
-    { theme: '晨曦微光', color1: '#f6d365', color2: '#fda085' },
-    { theme: '碧波荡漾', color1: '#43e97b', color2: '#38f9d7' },
-    { theme: '暮色苍茫', color1: '#fa709a', color2: '#fee140' },
-    { theme: '极光之夜', color1: '#a18cd1', color2: '#fbc2eb' },
-    { theme: '琥珀流光', color1: '#ffecd2', color2: '#fcb69f' },
-  ];
-
-  function generateVisual(title, content, emotion) {
-    const text = (title + content + emotion).toLowerCase();
-    let idx = text.charCodeAt(0) % VISUAL_THEMES.length;
-    if (text.includes('爱') || text.includes('感动')) idx = 0;
-    else if (text.includes('梦') || text.includes('星')) idx = 1;
-    else if (text.includes('春') || text.includes('花')) idx = 2;
-    else if (text.includes('早') || text.includes('晨')) idx = 3;
-    else if (text.includes('海') || text.includes('水')) idx = 4;
-    return VISUAL_THEMES[idx];
-  }
+  
 
   // Build response
   function ok(data) {
@@ -135,7 +114,6 @@
         unlock_password: body.unlock_password ? btoa(body.unlock_password) : '',
         unlock_question: body.unlock_question || '',
         unlock_answer: body.unlock_answer ? btoa(body.unlock_answer) : '',
-        ai_visual: body.ai_visual || '',
         is_public: false,
         status: 'sealed',
         created_at: new Date().toISOString()
@@ -188,7 +166,7 @@
         Object.assign(c, {
           title: body.title, content: body.content, emotion: body.emotion,
           open_date: body.open_date, images: body.images || [], tags: body.tags || [],
-          voice_url: body.voice_url || '', ai_visual: body.ai_visual || '',
+          voice_url: body.voice_url || '',
           unlock_type: body.unlock_type || 'date',
           unlock_password: body.unlock_password ? btoa(body.unlock_password) : c.unlock_password,
           unlock_question: body.unlock_question || c.unlock_question,
@@ -314,13 +292,6 @@
         }
       }
       return err(400, '未找到文件');
-    }
-
-    // ===== AI VISUAL =====
-    if (path === '/api/ai/visual' && method === 'POST') {
-      if (!user) return err(401, '未登录');
-      const visual = generateVisual(body.title || '', body.content || '', body.emotion || '');
-      return ok({ visual });
     }
 
     return err(404, 'API not found: ' + path);
